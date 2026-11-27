@@ -163,4 +163,42 @@ function sbFilters(q, opts) {
   return q;
 }
 
-export const db = isConfigured ? sbAdapter : demoAdapter;
+// =====================================================================
+// AX(스마트공장) 신규 테이블 — Supabase에 아직 마이그레이션(migration_smart.sql)이
+// 안 된 경우 해당 테이블만 localStorage 데모 데이터로 자동 대체(하이브리드)
+// =====================================================================
+export const SMART_TABLES = ['equipment_events', 'vision_events', 'ai_proposals', 'audit_logs', 'integration_connections'];
+const localFallback = new Set();
+const isMissingTable = (e) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /does not exist|could not find the table|schema cache/i.test(e.message || ''));
+/** 로컬 대체 중인 테이블 목록 (화면 안내용) */
+export const fallbackTables = () => [...localFallback];
+
+function hybrid(sb, demo) {
+  const wrap = (fn) => async (table, ...args) => {
+    if (localFallback.has(table)) return demo[fn](table, ...args);
+    try { return await sb[fn](table, ...args); }
+    catch (e) {
+      if (SMART_TABLES.includes(table) && isMissingTable(e)) { localFallback.add(table); return demo[fn](table, ...args); }
+      throw e;
+    }
+  };
+  return {
+    all: wrap('all'), list: wrap('list'), get: wrap('get'), insert: wrap('insert'), update: wrap('update'), remove: wrap('remove'),
+    insertMany: wrap('insertMany'), resetDemo: () => demo.resetDemo(),
+  };
+}
+demoAdapter.insertMany = async function (table, objs) {
+  const rows = lsGet(table); const now = new Date().toISOString();
+  const added = objs.map(o => ({ id: crypto.randomUUID(), created_at: now, updated_at: now, ...o }));
+  lsSet(table, [...added, ...rows]); return added;
+};
+sbAdapter.insertMany = async function (table, objs) {
+  const out = [];
+  for (let i = 0; i < objs.length; i += 200) {
+    const { data, error } = await supabase.from(table).insert(objs.slice(i, i + 200)).select();
+    if (error) throw error; out.push(...(data || []));
+  }
+  return out;
+};
+
+export const db = isConfigured ? hybrid(sbAdapter, demoAdapter) : demoAdapter;

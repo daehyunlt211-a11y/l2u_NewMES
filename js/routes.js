@@ -20,6 +20,7 @@ import { rfidTags, rfidEvents, rfidTrace } from './pages/rfid.js';
 import { incomingStatus, shippingStatus, salesStatus, deliveryStatus } from './pages/statusView.js';
 import { salesForecast } from './pages/salesForecast.js';
 import { designSpecHome, designSpecDetail } from './pages/designSpec.js';
+import * as smart from './pages/smart.js';
 
 // 사이드바 메뉴 트리 (group icon + 하위 항목)
 export const MENU = [
@@ -90,6 +91,18 @@ export const MENU = [
     ],
   },
   {
+    id: 'smart', label: 'AX 스마트공장', icon: 'zap', children: [
+      { label: '설비 자동수집·OEE', path: '/smart/collect' },
+      { label: '비전 실적 수집', path: '/smart/vision' },
+      { label: '문서 AI 수주 판독', path: '/smart/doc-ai' },
+      { label: 'AI 검수 큐', path: '/smart/review' },
+      { label: '원가·마진 이상 감지', path: '/smart/cost' },
+      { label: '교대 인수인계', path: '/smart/shift' },
+      { label: '감사 로그·연동 권한', path: '/smart/audit' },
+      { label: 'AX 성과·지원사업 로그', path: '/smart/kpi' },
+    ],
+  },
+  {
     id: 'rfid', label: 'RFID 추적', icon: 'radio', children: [
       { label: 'RFID 태그관리', path: '/rfid/tags' },
       { label: 'RFID 이동이력', path: '/rfid/events' },
@@ -147,6 +160,15 @@ export const ROUTES = {
   '/ai/inventory': { render: ai.aiInventory, title: '재고 예측', group: 'AI 인텔리전스' },
   '/ai/equipment': { render: ai.aiEquipment, title: '설비 예지보전', group: 'AI 인텔리전스' },
   '/ai/report': { render: ai.aiReport, title: 'AI 일일리포트', group: 'AI 인텔리전스' },
+
+  '/smart/collect': { render: smart.smartCollect, title: '설비 자동수집·OEE', group: 'AX 스마트공장' },
+  '/smart/vision': { render: smart.smartVision, title: '비전 실적 수집', group: 'AX 스마트공장' },
+  '/smart/doc-ai': { render: smart.smartDocAi, title: '문서 AI 수주 판독', group: 'AX 스마트공장' },
+  '/smart/review': { render: smart.smartReview, title: 'AI 검수 큐', group: 'AX 스마트공장' },
+  '/smart/cost': { render: smart.smartCost, title: '원가·마진 이상 감지', group: 'AX 스마트공장' },
+  '/smart/shift': { render: smart.smartShift, title: '교대 인수인계', group: 'AX 스마트공장' },
+  '/smart/audit': { render: smart.smartAudit, title: '감사 로그·연동 권한', group: 'AX 스마트공장' },
+  '/smart/kpi': { render: smart.smartKpi, title: 'AX 성과·지원사업 로그', group: 'AX 스마트공장' },
 
   '/rfid/tags': { render: rfidTags, title: 'RFID 태그관리', group: 'RFID 추적' },
   '/rfid/events': { render: rfidEvents, title: 'RFID 이동이력', group: 'RFID 추적' },

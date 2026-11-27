@@ -78,6 +78,9 @@ const STATUS_MAP = {
   '처리중': 'warning',
   '폐기': 'danger', '재작업': 'warning', '특채': 'info', '반품': 'neutral',
   '사용': 'success', '미사용': 'neutral',
+  // AX 스마트공장
+  '자동반영': 'success', '승인': 'info', '반려': 'neutral', '실패': 'danger', '검수대기': 'warning', '판독중': 'neutral',
+  '연결됨': 'success', '미연결': 'neutral', '가동': 'success', '계획정지': 'neutral',
 };
 export function badge(text, tone) {
   const t = tone || STATUS_MAP[text] || 'brand';

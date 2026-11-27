@@ -4,6 +4,7 @@ import { db } from '../lib/db.js';
 import { num, todayStr, escapeHtml, nextDocNo } from '../lib/format.js';
 import { badge, toast, openModal } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
+import { resultSource } from '../lib/smart.js';
 
 // 연계 파이프라인 패널 (상단에 "다음 단계 대기" 항목 표시)
 function pipelinePanel(slot, { tint, ic, title, desc, items, actionLabel, renderMeta, onAction }, reload) {
@@ -180,6 +181,7 @@ export const productionResults = createCrudPage({
       }
     },
     { key: 'worker', label: '작업자' },
+    { key: 'source', label: '출처', align: 'center', render: (r) => { const s = resultSource(r); return badge(s, { '설비': 'info', '비전': 'violet', '수기': 'neutral' }[s] || 'brand'); }, csv: (r) => resultSource(r) },
   ],
   fields: [
     { key: 'result_no', label: '실적번호 (자동생성)', placeholder: '비워두면 자동 채번' },

@@ -7,6 +7,7 @@ import { toast, confirmDialog, openModal } from './ui/components.js';
 import { escapeHtml } from './lib/format.js';
 import { getCurrentUser, login, logout, changeMyPassword } from './lib/auth.js';
 import { mountChatbot, unmountChatbot, toggleChatbot } from './ui/chat.js';
+import { pendingCount } from './lib/actions.js';
 
 const app = document.getElementById('app');
 const initial = (s) => escapeHtml(String(s || '?').trim().slice(0, 1).toUpperCase());
@@ -60,7 +61,7 @@ function renderShell() {
         <button class="icon-btn" id="spec-btn" title="화면설계서">${icon('fileText', 19)}</button>
         <button class="icon-btn" id="chat-toggle" title="AI 비서 켜기/끄기"></button>
         <button class="icon-btn" id="theme-btn" title="테마 전환"></button>
-        <button class="icon-btn" title="알림">${icon('bell', 19)}</button>
+        <button class="icon-btn" id="bell-btn" title="AI 검수 대기">${icon('bell', 19)}</button>
         <div class="user-menu">
           <div class="avatar" id="user-avatar" title="${escapeHtml(me ? me.name : '')}">${initial(me?.name)}</div>
         </div>
@@ -85,6 +86,7 @@ function renderShell() {
   document.getElementById('scrim').onclick = () => { app.classList.remove('mobile-open'); document.getElementById('scrim').classList.remove('show'); };
   document.getElementById('theme-btn').onclick = toggleTheme;
   document.getElementById('spec-btn').onclick = () => { location.hash = '#/spec'; };
+  document.getElementById('bell-btn').onclick = () => { location.hash = '#/smart/review'; };
   renderChatToggle();
   document.getElementById('chat-toggle').onclick = () => toggleChatbot();
   document.getElementById('user-avatar').onclick = (e) => { e.stopPropagation(); toggleUserMenu(); };
@@ -222,8 +224,19 @@ async function route() {
     view.innerHTML = `<div class="empty" style="padding:80px 20px">${icon('alert', 56)}<h4>화면을 불러오지 못했습니다</h4><p>${escapeHtml(e.message || e)}</p></div>`;
   }
   document.title = `${r.title} · ${APP_CONFIG.appName}`;
+  refreshBell();
   content.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
+}
+
+// ---------- 알림 배지: AI 검수 대기 건수 ----------
+async function refreshBell() {
+  const btn = document.getElementById('bell-btn');
+  if (!btn) return;
+  const n = await pendingCount();
+  btn.querySelector('.icon-btn__dot')?.remove();
+  btn.title = n ? `AI 검수 대기 ${n}건` : 'AI 검수 대기 없음';
+  if (n) btn.insertAdjacentHTML('beforeend', `<span class="icon-btn__dot">${n > 99 ? '99+' : n}</span>`);
 }
 
 // ---------- 사용자 메뉴 (아바타 드롭다운) ----------
@@ -320,7 +333,7 @@ let started = false;
 function startApp() {
   renderShell();
   mountChatbot();
-  if (!started) { window.addEventListener('hashchange', route); started = true; }
+  if (!started) { window.addEventListener('hashchange', route); window.addEventListener('mes:proposals', refreshBell); started = true; }
   if (!location.hash) location.replace('#' + DEFAULT_ROUTE);
   route();
 }

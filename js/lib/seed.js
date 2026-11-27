@@ -38,6 +38,8 @@ const NCR_SAMPLES = (() => {
   return rows;
 })();
 
+import { SMART_SEED } from './seedSmart.js';
+
 export const SEED = {
   departments: [
     { code: 'D100', name: '경영지원팀', manager: '김대표', phone: '02-1000-1000', use_yn: true },
@@ -109,8 +111,8 @@ export const SEED = {
     // 완제품 → 반제품 → 원자재 다단계 예시
     { item_code: 'P-1001', component_code: 'S-2001', component_name: '가공 브라켓', qty: 1, unit: 'EA' },
     { item_code: 'P-1001', component_code: 'M-4001', component_name: '볼트 M6x20', qty: 4, unit: 'EA' },
-    { item_code: 'S-2001', component_code: 'M-3001', component_name: 'AL 6061 판재', qty: 1, unit: 'EA' },
-    { item_code: 'P-1002', component_code: 'M-3001', component_name: 'AL 6061 판재', qty: 1, unit: 'EA' },
+    { item_code: 'S-2001', component_code: 'M-3001', component_name: 'AL 6061 판재', qty: 0.08, unit: 'EA' }, // 판재 1장 → 약 12EA 취출,
+    { item_code: 'P-1002', component_code: 'M-3001', component_name: 'AL 6061 판재', qty: 0.12, unit: 'EA' },
     { item_code: 'P-1002', component_code: 'M-4001', component_name: '볼트 M6x20', qty: 6, unit: 'EA' },
     // 기어박스 ASSY (완제품) → 가공하우징·샤프트(반제품) + 베어링·너트(부자재)
     { item_code: 'P-1003', component_code: 'S-2002', component_name: '가공 하우징', qty: 1, unit: 'EA' },
@@ -118,10 +120,10 @@ export const SEED = {
     { item_code: 'P-1003', component_code: 'M-4005', component_name: '베어링 6204', qty: 4, unit: 'EA' },
     { item_code: 'P-1003', component_code: 'M-4002', component_name: '너트 M6', qty: 6, unit: 'EA' },
     // 가공 하우징 (반제품) → SS400 판재(원자재) + 오링(부자재)
-    { item_code: 'S-2002', component_code: 'M-3004', component_name: 'SS400 판재', qty: 1, unit: 'EA' },
+    { item_code: 'S-2002', component_code: 'M-3004', component_name: 'SS400 판재', qty: 0.1, unit: 'EA' },
     { item_code: 'S-2002', component_code: 'M-4004', component_name: '오링 P20', qty: 2, unit: 'EA' },
     // 샤프트 가공품 (반제품) → SCM440 환봉(원자재)
-    { item_code: 'S-2003', component_code: 'M-3003', component_name: 'SCM440 환봉', qty: 1, unit: 'EA' },
+    { item_code: 'S-2003', component_code: 'M-3003', component_name: 'SCM440 환봉', qty: 0.2, unit: 'EA' },
     // 모터 마운트 (완제품) → 가공하우징(반제품) + 볼트(부자재)
     { item_code: 'P-1004', component_code: 'S-2002', component_name: '가공 하우징', qty: 1, unit: 'EA' },
     { item_code: 'P-1004', component_code: 'M-4001', component_name: '볼트 M6x20', qty: 4, unit: 'EA' },
@@ -168,6 +170,11 @@ export const SEED = {
   production_results: [
     { result_no: 'PR-2406-001', result_date: d(-2), wo_no: 'WO-2406-001', item_code: 'P-1001', item_name: '브라켓 ASSY', process: 'CNC 황삭', equipment: 'CNC-01', worker: '박생산', good_qty: 240, defect_qty: 10, work_time: 480, status: '완료' },
     { result_no: 'PR-2406-002', result_date: d(-1), wo_no: 'WO-2406-001', item_code: 'P-1001', item_name: '브라켓 ASSY', process: 'CNC 황삭', equipment: 'CNC-01', worker: '박생산', good_qty: 250, defect_qty: 5, work_time: 460, status: '완료' },
+    // 완료 작업지시 실적 (원가 분석·자동수집 비율 데모) — source: 수기/설비/비전
+    { result_no: 'PR-2405-001', result_date: d(-12), wo_no: 'WO-2405-001', item_code: 'P-1001', item_name: '브라켓 ASSY', process: '조립', equipment: 'ASSY-01', worker: '박생산', good_qty: 140, defect_qty: 8, work_time: 300, status: '완료', source: '수기' },
+    { result_no: 'PR-2405-002', result_date: d(-8), wo_no: 'WO-2405-001', item_code: 'P-1001', item_name: '브라켓 ASSY', process: '조립', equipment: 'ASSY-01', worker: '박생산', good_qty: 148, defect_qty: 4, work_time: 290, status: '완료', source: '설비', confidence: 100 },
+    { result_no: 'PR-2405-003', result_date: d(-10), wo_no: 'WO-2405-002', item_code: 'P-1002', item_name: '커버 하우징', process: '조립', equipment: 'ASSY-01', worker: '박생산', good_qty: 96, defect_qty: 2, work_time: 1900, status: '완료', source: '수기' },
+    { result_no: 'PR-2405-004', result_date: d(-5), wo_no: 'WO-2405-002', item_code: 'P-1002', item_name: '커버 하우징', process: '조립', equipment: 'ASSY-01', worker: '박생산', good_qty: 100, defect_qty: 2, work_time: 2000, status: '완료', source: '비전', confidence: 97.4 },
   ],
   material_inbounds: [
     { inbound_no: 'MI-2406-001', inbound_date: d(-6), partner: '대성머티리얼', item_code: 'M-3001', item_name: 'AL 6061 판재', spec: 't15 1000x500', unit: 'EA', inbound_qty: 100, actual_qty: 100, unit_price: 32000, amount: 3200000, warehouse: '자재창고1', lot_no: 'LOT-A001', status: '입고완료' },
@@ -178,6 +185,10 @@ export const SEED = {
   material_outbounds: [
     { outbound_no: 'MO-2406-001', outbound_date: d(-3), item_code: 'M-3001', item_name: 'AL 6061 판재', unit: 'EA', outbound_qty: 40, wo_no: 'WO-2406-001', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
     { outbound_no: 'MO-2406-002', outbound_date: d(-2), item_code: 'M-4001', item_name: '볼트 M6x20', unit: 'EA', outbound_qty: 2000, wo_no: 'WO-2406-001', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
+    { outbound_no: 'MO-2405-001', outbound_date: d(-17), item_code: 'M-3001', item_name: 'AL 6061 판재', unit: 'EA', outbound_qty: 34, wo_no: 'WO-2405-001', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
+    { outbound_no: 'MO-2405-002', outbound_date: d(-17), item_code: 'M-4001', item_name: '볼트 M6x20', unit: 'EA', outbound_qty: 1200, wo_no: 'WO-2405-001', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
+    { outbound_no: 'MO-2405-003', outbound_date: d(-12), item_code: 'M-3001', item_name: 'AL 6061 판재', unit: 'EA', outbound_qty: 25, wo_no: 'WO-2405-002', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
+    { outbound_no: 'MO-2405-004', outbound_date: d(-12), item_code: 'M-4001', item_name: '볼트 M6x20', unit: 'EA', outbound_qty: 1200, wo_no: 'WO-2405-002', warehouse: '자재창고1', purpose: '생산투입', worker: '박생산' },
   ],
   tool_movements: [
     { move_no: 'TM-2406-001', move_date: d(-6), move_type: '입고', tool_code: 'T-001', tool_name: '엔드밀 Ø10', qty: 20, worker: '정자재', location: '공구실 A-1' },
@@ -225,4 +236,5 @@ export const SEED = {
     { event_no: 'RF-2406-014', event_time: dt(0, 14, 50), tag_uid: 'E280-1170-0001', tag_type: '팔레트', gate: '출하장', event_type: '출하이동', lot_no: 'LOT-WIP-001', ref_code: 'P-1001', reader: 'RDR-SHIP', location: '출하장' },
     { event_no: 'RF-2406-020', event_time: dt(-1, 8, 30), tag_uid: 'E280-1170-0002', tag_type: '팔레트', gate: '공정입구', event_type: '공정이동', lot_no: 'LOT-WIP-002', ref_code: 'P-1002', reader: 'RDR-OP10', location: '가공1라인' },
   ],
+  ...SMART_SEED,
 };
